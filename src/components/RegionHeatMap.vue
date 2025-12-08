@@ -152,66 +152,67 @@ const chartOptions = computed(() => {
       },
       extraCssText: 'box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); border-radius: 8px;'
     },
-    geo: {
-      map: 'china',
-      roam: true, // 支持缩放和平移
-      zoom: 1.2,
-      label: {
-        show: props.showDataLabels,
-        color: 'rgba(255, 255, 255, 0.8)',
-        fontSize: 12,
-        fontWeight: 500
+    xAxis: {
+      type: 'category',
+      data: geoData.map(item => item.name),
+      axisLine: {
+        lineStyle: {
+          color: 'rgba(255, 255, 255, 0.3)'
+        }
       },
-      itemStyle: {
-        areaColor: 'rgba(84, 112, 198, 0.1)',
-        borderColor: 'rgba(255, 255, 255, 0.3)',
-        borderWidth: 1
+      axisLabel: {
+        rotate: 45,
+        color: 'rgba(255, 255, 255, 0.7)',
+        fontSize: 10
+      }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: {
+        lineStyle: {
+          color: 'rgba(255, 255, 255, 0.3)'
+        }
       },
-      emphasis: {
-        itemStyle: {
-          areaColor: 'rgba(84, 112, 198, 0.3)',
-          borderColor: 'rgba(255, 255, 255, 0.5)',
-          borderWidth: 2
-        },
-        label: {
-          color: '#fff',
-          fontSize: 14,
-          fontWeight: 600
+      axisLabel: {
+        color: 'rgba(255, 255, 255, 0.7)',
+        formatter: '{value}'
+      },
+      splitLine: {
+        lineStyle: {
+          color: 'rgba(255, 255, 255, 0.1)',
+          type: 'dashed'
         }
       }
     },
     series: [
       {
         name: currentMetric.name,
-        type: 'heatmap',
-        coordinateSystem: 'geo',
-        data: geoData.map(item => [
-          item.value[0],
-          item.value[1],
-          item.value[2]
-        ]),
-        pointSize: 15,
-        blurSize: 15,
-        max: maxValue,
-        min: minValue,
-        itemStyle: {
-          color: new echarts.graphic.RadialGradient(0.5, 0.5, 1, [
-            {
-              offset: 0,
-              color: currentMetric.color[1] + 'FF'
-            },
-            {
-              offset: 0.5,
-              color: currentMetric.color[1] + '80'
-            },
-            {
-              offset: 1,
-              color: currentMetric.color[1] + '00'
+        type: 'bar',
+        data: geoData.map(item => {
+          // 根据数值大小调整颜色
+          const ratio = (item.value[2] - minValue) / (maxValue - minValue);
+          const r = Math.round(84 + (238 - 84) * ratio);
+          const g = Math.round(112 + (102 - 112) * ratio);
+          const b = Math.round(198 + (102 - 198) * ratio);
+          const color = `rgb(${r}, ${g}, ${b})`;
+
+          return {
+            value: item.value[2],
+            name: item.name,
+            itemStyle: {
+              color: color,
+              borderRadius: [4, 4, 0, 0]
             }
-          ])
-        },
-        progressive: 1000,
-        progressiveThreshold: 1000
+          };
+        }),
+        barWidth: '60%',
+        label: {
+          show: props.showDataLabels,
+          position: 'top',
+          color: 'rgba(255, 255, 255, 0.8)',
+          fontSize: 10,
+          formatter: '{c}'
+        }
       }
     ]
   }
