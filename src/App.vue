@@ -11,7 +11,7 @@
           @export="handleDataExport"
           @settings="handleSystemSettings"
         />
-      </div>
+      </div> 
     </header>
 
     <main class="app-main" :style="{ padding: isFullscreen ? '10px' : '20px 40px' }">
