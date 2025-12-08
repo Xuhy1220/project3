@@ -112,8 +112,8 @@
 
     <footer class="app-footer" v-if="!isFullscreen || !fullscreenConfig.hideNavigationInFullscreen">
       <p>数据更新时间：{{ lastUpdateTime }}</p>
-      <p v-if="filterControlsRef && filterControlsRef.getActiveFiltersSummary().length > 0" class="filter-summary">
-        活跃筛选条件：{{ filterControlsRef.getActiveFiltersSummary().length }}个
+      <p v-if="hasActiveFilters && activeFilterCount > 0" class="filter-summary">
+        活跃筛选条件：{{ activeFilterCount }}个
       </p>
     </footer>
   </div>
@@ -188,12 +188,15 @@ const {
 })
 
 // 数据状态
-const metricsData = computed(() => results.metrics.data || {})
-const categoryData = computed(() => results.categories.data || [])
-const trendData = computed(() => results.trend.data || [])
-const regionData = computed(() => results.regions.data || [])
-const topAccessData = computed(() => results.topAccess.data || [])
-const topAccessLoading = computed(() => getStatusByKey('topAccess').loading)
+const metricsData = computed(() => (results.metrics && results.metrics.data) || {})
+const categoryData = computed(() => (results.categories && results.categories.data) || [])
+const trendData = computed(() => (results.trend && results.trend.data) || [])
+const regionData = computed(() => (results.regions && results.regions.data) || [])
+const topAccessData = computed(() => (results.topAccess && results.topAccess.data) || [])
+const topAccessLoading = computed(() => {
+  const status = getStatusByKey('topAccess')
+  return status && status.loading
+})
 
 // 最后更新时间
 const lastUpdateTime = ref(new Date().toLocaleString())

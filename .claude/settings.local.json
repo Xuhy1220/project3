@@ -1,8 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(xargs cat:*)",
-      "Bash(node -e \"const icons = require(''@element-plus/icons-vue''); console.log(Object.keys(icons).sort().join(''\\n''))\")"
+      "Bash(npm run dev)",
+      "Bash(curl:*)",
+      "Bash(lsof:*)"
     ],
     "deny": [],
     "ask": []
