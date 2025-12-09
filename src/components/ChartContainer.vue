@@ -21,7 +21,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import * as echarts from 'echarts'
 
 const props = defineProps({
@@ -71,7 +71,12 @@ const initChart = () => {
 
   // 监听窗口大小变化，自动调整图表
   const handleResize = () => {
-    chartInstance.resize()
+    if (chartInstance && !chartInstance.isDisposed()) {
+      // 使用 nextTick 确保在 DOM 更新完成后调用 resize
+      nextTick(() => {
+        chartInstance.resize()
+      })
+    }
   }
 
   window.addEventListener('resize', handleResize)
@@ -79,6 +84,10 @@ const initChart = () => {
   // 在组件销毁前移除事件监听
   onBeforeUnmount(() => {
     window.removeEventListener('resize', handleResize)
+    if (chartInstance) {
+      chartInstance.dispose()
+      chartInstance = null
+    }
   })
 
   emit('chart-ready', chartInstance)

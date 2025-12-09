@@ -107,10 +107,10 @@ const chartOptions = computed(() => {
     }
   })
 
-  // 计算最大值和最小值，用于颜色映射
+  // 计算最大值和最小值，用于颜色映射（处理空数组情况）
   const values = geoData.map(item => item.value[2])
-  const maxValue = Math.max(...values)
-  const minValue = Math.min(...values)
+  const maxValue = values.length > 0 ? Math.max(...values) : 0
+  const minValue = values.length > 0 ? Math.min(...values) : 0
 
   return {
     tooltip: {
@@ -119,27 +119,33 @@ const chartOptions = computed(() => {
         const data = params.data
         if (!data) return ''
 
+        // 安全地获取数据，处理undefined情况
+        const totalRecords = data.totalRecords !== undefined ? data.totalRecords : 0
+        const digitizationRate = data.digitizationRate !== undefined ? data.digitizationRate : 0
+        const accessCount = data.accessCount !== undefined ? data.accessCount : 0
+        const metricValue = data.value && data.value[2] !== undefined ? data.value[2] : 0
+
         return `
           <div style="padding: 12px; min-width: 200px; max-width: 300px;">
-            <div style="font-weight: 600; font-size: 16px; margin-bottom: 8px; color: #fff;">${data.name}</div>
+            <div style="font-weight: 600; font-size: 16px; margin-bottom: 8px; color: #fff;">${data.name || ''}</div>
             <div style="border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 8px; margin-bottom: 8px;">
               <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
                 <span style="color: rgba(255, 255, 255, 0.7);">总档案数：</span>
-                <span style="font-weight: 500; color: #fff;">${data.totalRecords.toLocaleString()}</span>
+                <span style="font-weight: 500; color: #fff;">${totalRecords.toLocaleString()}</span>
               </div>
               <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
                 <span style="color: rgba(255, 255, 255, 0.7);">数字化率：</span>
-                <span style="font-weight: 500; color: #fff;">${data.digitizationRate}%</span>
+                <span style="font-weight: 500; color: #fff;">${digitizationRate}%</span>
               </div>
               <div style="display: flex; justify-content: space-between;">
                 <span style="color: rgba(255, 255, 255, 0.7);">访问量：</span>
-                <span style="font-weight: 500; color: #fff;">${data.accessCount.toLocaleString()}</span>
+                <span style="font-weight: 500; color: #fff;">${accessCount.toLocaleString()}</span>
               </div>
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.2);">
-              <span style="color: rgba(255, 255, 255, 0.9); font-weight: 500;">${currentMetric.name}：</span>
-              <span style="font-weight: 600; font-size: 18px; color: ${currentMetric.color[1]};">
-                ${data.value[2].toLocaleString()} ${currentMetric.unit}
+              <span style="color: rgba(255, 255, 255, 0.9); font-weight: 500;">${currentMetric.name || ''}：</span>
+              <span style="font-weight: 600; font-size: 18px; color: ${currentMetric.color[1] || '#5470c6'};">
+                ${metricValue.toLocaleString()} ${currentMetric.unit || ''}
               </span>
             </div>
           </div>
@@ -152,66 +158,70 @@ const chartOptions = computed(() => {
       },
       extraCssText: 'box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4); border-radius: 8px;'
     },
-    geo: {
-      map: 'china',
-      roam: true, // 支持缩放和平移
-      zoom: 1.2,
-      label: {
-        show: props.showDataLabels,
-        color: 'rgba(255, 255, 255, 0.8)',
-        fontSize: 12,
-        fontWeight: 500
+    xAxis: {
+      type: 'category',
+      data: geoData.map(item => item.name),
+      axisLine: {
+        lineStyle: {
+          color: 'rgba(255, 255, 255, 0.3)'
+        }
       },
-      itemStyle: {
-        areaColor: 'rgba(84, 112, 198, 0.1)',
-        borderColor: 'rgba(255, 255, 255, 0.3)',
-        borderWidth: 1
+      axisLabel: {
+        rotate: 45,
+        color: 'rgba(255, 255, 255, 0.7)',
+        fontSize: 10
+      }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: {
+        lineStyle: {
+          color: 'rgba(255, 255, 255, 0.3)'
+        }
       },
-      emphasis: {
-        itemStyle: {
-          areaColor: 'rgba(84, 112, 198, 0.3)',
-          borderColor: 'rgba(255, 255, 255, 0.5)',
-          borderWidth: 2
-        },
-        label: {
-          color: '#fff',
-          fontSize: 14,
-          fontWeight: 600
+      axisLabel: {
+        color: 'rgba(255, 255, 255, 0.7)',
+        formatter: '{value}'
+      },
+      splitLine: {
+        lineStyle: {
+          color: 'rgba(255, 255, 255, 0.1)',
+          type: 'dashed'
         }
       }
     },
     series: [
       {
         name: currentMetric.name,
-        type: 'heatmap',
-        coordinateSystem: 'geo',
-        data: geoData.map(item => [
-          item.value[0],
-          item.value[1],
-          item.value[2]
-        ]),
-        pointSize: 15,
-        blurSize: 15,
-        max: maxValue,
-        min: minValue,
-        itemStyle: {
-          color: new echarts.graphic.RadialGradient(0.5, 0.5, 1, [
-            {
-              offset: 0,
-              color: currentMetric.color[1] + 'FF'
-            },
-            {
-              offset: 0.5,
-              color: currentMetric.color[1] + '80'
-            },
-            {
-              offset: 1,
-              color: currentMetric.color[1] + '00'
+        type: 'bar',
+        data: geoData.map(item => {
+          // 处理特殊情况，当maxValue === minValue时避免除以0
+          let ratio = 0
+          if (maxValue !== minValue) {
+            ratio = (item.value[2] - minValue) / (maxValue - minValue);
+          }
+          const r = Math.round(84 + (238 - 84) * ratio);
+          const g = Math.round(112 + (102 - 112) * ratio);
+          const b = Math.round(198 + (102 - 198) * ratio);
+          const color = `rgb(${r}, ${g}, ${b})`;
+
+          return {
+            value: item.value[2],
+            name: item.name,
+            itemStyle: {
+              color: color,
+              borderRadius: [4, 4, 0, 0]
             }
-          ])
-        },
-        progressive: 1000,
-        progressiveThreshold: 1000
+          };
+        }),
+        barWidth: '60%',
+        label: {
+          show: props.showDataLabels,
+          position: 'top',
+          color: 'rgba(255, 255, 255, 0.8)',
+          fontSize: 10,
+          formatter: '{c}'
+        }
       }
     ]
   }
@@ -223,8 +233,14 @@ const updateHeatmapLegend = () => {
 
   const currentMetric = metrics.find(m => m.key === selectedMetric.value)
   const values = regionData.value.map(item => item[selectedMetric.value])
-  const maxValue = Math.max(...values)
-  const minValue = Math.min(...values)
+
+  // 处理空数组情况
+  let maxValue = 0
+  let minValue = 0
+  if (values.length > 0) {
+    maxValue = Math.max(...values)
+    minValue = Math.min(...values)
+  }
 
   // 创建颜色渐变
   const canvas = document.createElement('canvas')
@@ -234,9 +250,11 @@ const updateHeatmapLegend = () => {
   const ctx = canvas.getContext('2d')
   const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0)
 
-  // 添加颜色停止点
-  gradient.addColorStop(0, currentMetric.color[0])
-  gradient.addColorStop(1, currentMetric.color[1])
+  // 添加颜色停止点（处理currentMetric可能为undefined的情况）
+  const color0 = currentMetric && currentMetric.color && currentMetric.color[0] ? currentMetric.color[0] : '#e0f7fa'
+  const color1 = currentMetric && currentMetric.color && currentMetric.color[1] ? currentMetric.color[1] : '#0097a7'
+  gradient.addColorStop(0, color0)
+  gradient.addColorStop(1, color1)
 
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -323,8 +341,8 @@ watch(
 }
 
 :deep(.el-select-dropdown) {
-  background: rgba(0, 0, 0, 0.8);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
 :deep(.el-select-dropdown__item) {

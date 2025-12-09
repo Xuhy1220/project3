@@ -293,10 +293,53 @@ const updateStats = (stats) => {
   filterStats.value = stats
 }
 
+// 获取活跃筛选条件摘要
+const getActiveFiltersSummary = () => {
+  const activeFilters = []
+
+  // 检查时间范围
+  if (filterForm.dateRange && filterForm.dateRange.length > 0) {
+    activeFilters.push(`时间范围: ${filterForm.dateRange[0]} 至 ${filterForm.dateRange[1]}`)
+  }
+
+  // 检查档案类型
+  if (filterForm.categories && filterForm.categories.length > 0) {
+    activeFilters.push(`档案类型: ${filterForm.categories.join('、')}`)
+  }
+
+  // 检查区域
+  if (filterForm.regions && filterForm.regions.length > 0) {
+    activeFilters.push(`区域: ${filterForm.regions.join('、')}`)
+  }
+
+  // 检查数字化状态
+  if (filterForm.digitized !== '') {
+    activeFilters.push(`数字化状态: ${filterForm.digitized === 'true' ? '已数字化' : '未数字化'}`)
+  }
+
+  // 检查访问量范围
+  if (filterForm.accessRange &&
+      filterForm.accessRange.length === 2 &&
+      (filterForm.accessRange[0] !== null || filterForm.accessRange[1] !== null)) {
+    const rangeText = []
+    if (filterForm.accessRange[0] !== null) rangeText.push(`≥${filterForm.accessRange[0]}`)
+    if (filterForm.accessRange[1] !== null) rangeText.push(`≤${filterForm.accessRange[1]}`)
+    activeFilters.push(`访问量范围: ${rangeText.join(' - ')}`)
+  }
+
+  // 检查关键词
+  if (filterForm.keyword && filterForm.keyword.trim()) {
+    activeFilters.push(`关键词: ${filterForm.keyword}`)
+  }
+
+  return activeFilters
+}
+
 // 对外暴露方法
 defineExpose({
   updateStats,
-  getFormData: () => filterForm
+  getFormData: () => filterForm,
+  getActiveFiltersSummary
 })
 </script>
 
@@ -417,8 +460,8 @@ defineExpose({
 }
 
 :deep(.el-select-dropdown) {
-  background: rgba(0, 0, 0, 0.8);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
 :deep(.el-select-dropdown__item) {

@@ -170,3 +170,79 @@ html, body {
     min-height: 200px;
   }
 }
+/* Global Element Plus Overrides */
+.el-select-dropdown {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.el-select-dropdown__item {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.el-select-dropdown__item:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.el-select-dropdown__item.selected {
+  background: rgba(84, 112, 198, 0.3) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Table Overrides */
+.el-table {
+  background: transparent !important;
+}
+
+.el-table__header {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.el-table__header th {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+}
+
+.el-table__body tr {
+  background: rgba(0, 0, 0, 0.15) !important;
+  transition: all 0.3s ease !important;
+}
+
+.el-table__body tr:hover {
+  background: rgba(84, 112, 198, 0.2) !important;
+  transform: scale(1.001) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+
+.el-table__body td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 13px !important;
+}
+
+.el-table--striped .el-table__body tr.el-table__row--striped {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.el-table__fixed {
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+
+.el-table__fixed-right {
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+
+/* System Controls Module Priority */
+.system-controls {
+  position: relative;
+  z-index: 9999 !important;
+}
+
+.system-controls .control-group {
+  position: relative;
+  z-index: 9999 !important;
+}

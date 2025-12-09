@@ -216,16 +216,8 @@ export function useDataFetch<T = any>(options: DataFetchOptions<T>): DataFetchRe
     }
   }
 
-  // 监听自动刷新配置变化
-  watch(
-    () => refreshInterval,
-    (newInterval) => {
-      stopAutoRefresh()
-      if (newInterval > 0) {
-        startAutoRefresh()
-      }
-    }
-  )
+// 注意：refreshInterval 是一个静态的选项参数，不是响应式的，所以不需要监听它的变化
+// 如果需要动态修改自动刷新间隔，可以在返回的结果中添加一个设置间隔的方法
 
   // 组件挂载时的处理
   if (immediate) {
@@ -248,6 +240,7 @@ export function useDataFetch<T = any>(options: DataFetchOptions<T>): DataFetchRe
     loading,
     error,
     lastUpdated,
+    fetchData,
     refresh,
     reset,
     setData
@@ -375,14 +368,12 @@ export function useBatchDataFetch<
     if (refreshInterval <= 0) return
 
     // 清除可能存在的定时器
-    if (window.batchRefreshTimer) {
-      clearInterval(window.batchRefreshTimer)
-    }
+    stopAutoRefresh()
 
     // 设置新的定时器
     window.batchRefreshTimer = window.setInterval(() => {
       fetchAll()
-    }, refreshInterval)
+    }, refreshInterval * 1000) // 将秒转换为毫秒
   }
 
   // 停止自动刷新
