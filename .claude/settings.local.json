@@ -4,7 +4,9 @@
       "Bash(npm run dev)",
       "Bash(curl:*)",
       "Bash(lsof:*)",
-      "Bash(cat:*)"
+      "Bash(cat:*)",
+      "Bash(node:*)",
+      "Bash(npm run build)"
     ],
     "deny": [],
     "ask": []

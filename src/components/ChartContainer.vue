@@ -8,6 +8,11 @@
       </div>
     </div>
 
+    <!-- 工具栏插槽 -->
+    <div v-if="$slots.toolbar" class="chart-toolbar">
+      <slot name="toolbar"></slot>
+    </div>
+
     <div
       ref="chartRef"
       class="chart-body"
@@ -208,6 +213,13 @@ defineExpose({
   display: flex;
   gap: 16px;
   flex-wrap: wrap;
+  align-items: center;
+}
+
+.chart-toolbar {
+  padding: 0 20px 12px;
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
 }
 

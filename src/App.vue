@@ -107,6 +107,25 @@
             />
           </div>
         </div>
+
+        <div class="chart-row">
+          <div class="chart-item">
+            <LifecycleMonitor
+              :data="lifecycleData"
+              title="档案生命周期状态监控"
+              height="450px"
+              @item-click="handleLifecycleClick"
+            />
+          </div>
+          <div class="chart-item">
+            <ActionTopChart
+              :data="actionTopData"
+              title="操作行为TOP统计"
+              height="450px"
+              @item-click="handleActionTopClick"
+            />
+          </div>
+        </div>
       </div>
     </main>
 
@@ -116,6 +135,17 @@
         活跃筛选条件：{{ activeFilterCount }}个
       </p>
     </footer>
+
+    <!-- 详情对话框 -->
+    <DetailDialog
+      v-model:visible="detailDialogVisible"
+      :detail-type="detailDialogType"
+      :detail-data="detailDialogData"
+      width="900px"
+      @close="handleDetailDialogClose"
+      @export="handleDetailDialogExport"
+      @view-more="handleDetailDialogViewMore"
+    />
   </div>
 </template>
 
@@ -127,6 +157,9 @@ import CategoryPieChart from './components/CategoryPieChart.vue'
 import YearlyTrendChart from './components/YearlyTrendChart.vue'
 import RegionHeatMap from './components/RegionHeatMap.vue'
 import TopAccessTable from './components/TopAccessTable.vue'
+import LifecycleMonitor from './components/LifecycleMonitor.vue'
+import ActionTopChart from './components/ActionTopChart.vue'
+import DetailDialog from './components/DetailDialog.vue'
 import FilterControls from './components/FilterControls.vue'
 import SystemControls from './components/SystemControls.vue'
 import { api } from './mock/index.js'
@@ -137,6 +170,11 @@ import { useFullscreen } from './hooks/useFullscreen.ts'
 
 // 组件引用
 const filterControlsRef = ref(null)
+
+// 详情对话框状态
+const detailDialogVisible = ref(false)
+const detailDialogType = ref('lifecycle')
+const detailDialogData = ref({})
 
 // 视图模式
 const viewMode = ref('standard')
@@ -180,7 +218,9 @@ const {
   categories: api.getCategories,
   trend: api.getYearlyTrend,
   regions: api.getRegions,
-  topAccess: api.getTopAccess
+  topAccess: api.getTopAccess,
+  lifecycle: api.getLifecycleData,
+  actionTop: api.getActionTopData
 }, {
   immediate: true,
   cache: true,
@@ -193,6 +233,15 @@ const categoryData = computed(() => (results.categories && results.categories.da
 const trendData = computed(() => (results.trend && results.trend.data) || [])
 const regionData = computed(() => (results.regions && results.regions.data) || [])
 const topAccessData = computed(() => (results.topAccess && results.topAccess.data) || [])
+const lifecycleData = computed(() => (results.lifecycle && results.lifecycle.data) || [])
+const actionTopData = computed(() => {
+  const baseData = (results.actionTop && results.actionTop.data) || []
+  return {
+    operation: baseData,
+    department: api.getActionTopData('department'),
+    user: api.getActionTopData('user')
+  }
+})
 const topAccessLoading = computed(() => {
   const status = getStatusByKey('topAccess')
   return status && status.loading
@@ -370,6 +419,46 @@ const handleSortRecord = (options) => {
 const handleExportRecord = () => {
   console.log('Exporting records')
   ElMessage.success('档案数据导出成功')
+}
+
+// 处理生命周期数据点击
+const handleLifecycleClick = (data) => {
+  console.log('Lifecycle data clicked:', data)
+  detailDialogType.value = 'lifecycle'
+  detailDialogData.value = {
+    ...data,
+    total: data.total // 确保total字段存在
+  }
+  detailDialogVisible.value = true
+}
+
+// 处理操作行为数据点击
+const handleActionTopClick = (data) => {
+  console.log('Action top data clicked:', data)
+  detailDialogType.value = 'action'
+  detailDialogData.value = {
+    ...data,
+    total: data.count * Math.floor(Math.random() * 10) + 20 // 模拟总操作次数
+  }
+  detailDialogVisible.value = true
+}
+
+// 处理详情对话框关闭
+const handleDetailDialogClose = () => {
+  detailDialogVisible.value = false
+  detailDialogData.value = {}
+}
+
+// 处理详情对话框导出
+const handleDetailDialogExport = (data) => {
+  console.log('Exporting detail data:', data)
+  ElMessage.success('详情数据导出成功')
+}
+
+// 处理详情对话框查看更多
+const handleDetailDialogViewMore = (data) => {
+  console.log('Viewing more detail data:', data)
+  ElMessage.info('查看更多详情功能开发中')
 }
 
 // 组件挂载时的处理
