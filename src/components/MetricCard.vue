@@ -11,8 +11,8 @@
       <div class="metric-value" :style="{ color: color }">
         {{ displayValue }}
       </div>
-      <div v-if="percentage !== undefined" class="metric-percentage">
-        {{ percentage >= 0 ? '+' : '' }}{{ percentage }}%
+      <div v-if="percentage !== undefined && percentage !== null" class="metric-percentage">
+        {{ percentage >= 0 ? '+' : '' }}{{ percentage.toFixed(1) }}%
       </div>
     </div>
 
@@ -78,6 +78,11 @@ const iconComponents = {
 // 计算显示值
 const displayValue = computed(() => {
   const value = props.value
+
+  // 处理undefined或null的情况
+  if (value === undefined || value === null) {
+    return '0'
+  }
 
   if (typeof value === 'string') {
     return value

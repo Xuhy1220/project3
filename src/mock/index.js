@@ -162,6 +162,109 @@ export const getTopAccessData = (limit = 15) => {
 // 模拟 API 请求延迟
 const delay = (ms = 500) => new Promise(resolve => setTimeout(resolve, ms));
 
+// 档案生命周期数据
+export const getLifecycleData = () => {
+  const categories = [
+    '文书档案', '科技档案', '会计档案', '基建档案', '声像档案',
+    '实物档案', '电子档案', '专业档案'
+  ];
+
+  const statuses = [
+    { name: '待归档', color: '#ee6666' },
+    { name: '在库', color: '#91cc75' },
+    { name: '借阅中', color: '#fac858' },
+    { name: '超期未还', color: '#ff6b6b' },
+    { name: '已销毁', color: '#737373' }
+  ];
+
+  return categories.map(category => {
+    const total = randomInt(5000, 40000);
+    const statusData = {};
+
+    // 随机分配状态数量，确保总和接近total
+    let remaining = total;
+    statuses.forEach((status, index) => {
+      if (index === statuses.length - 1) {
+        statusData[status.name] = remaining;
+      } else {
+        const count = randomInt(Math.floor(remaining * 0.1), Math.floor(remaining * 0.4));
+        statusData[status.name] = count;
+        remaining -= count;
+      }
+    });
+
+    return {
+      category,
+      total,
+      statuses: statusData,
+      statusColors: statuses.reduce((acc, status) => {
+        acc[status.name] = status.color;
+        return acc;
+      }, {})
+    };
+  });
+};
+
+// 操作行为TOP统计数据
+export const getActionTopData = (type = 'operation') => {
+  const operations = [
+    '档案查询', '档案借阅', '档案归还', '档案归档', '档案销毁',
+    '档案修改', '档案下载', '档案打印', '档案检索', '档案统计'
+  ];
+
+  const departments = [
+    '办公室', '人事部', '财务部', '技术部', '市场部',
+    '运营部', '财务部', '法务部', '财务部', '客服部'
+  ];
+
+  const users = [
+    '张三', '李四', '王五', '赵六', '钱七',
+    '孙八', '周九', '吴十', '郑一', '陈二'
+  ];
+
+  let data;
+
+  switch (type) {
+    case 'operation':
+      data = operations.map(operation => ({
+        name: operation,
+        count: randomInt(500, 5000),
+        percentage: randomFloat(5, 30, 2)
+      }));
+      break;
+
+    case 'department':
+      data = departments.map(dept => ({
+        name: dept,
+        count: randomInt(300, 3000),
+        percentage: randomFloat(3, 20, 2)
+      }));
+      break;
+
+    case 'user':
+      data = users.map(user => ({
+        name: user,
+        count: randomInt(100, 1500),
+        percentage: randomFloat(1, 15, 2)
+      }));
+      break;
+
+    default:
+      data = [];
+  }
+
+  // 按数量排序
+  data.sort((a, b) => b.count - a.count);
+
+  // 重新计算百分比
+  const total = data.reduce((sum, item) => sum + item.count, 0);
+  data.forEach(item => {
+    item.percentage = parseFloat(((item.count / total) * 100).toFixed(2));
+  });
+
+  return data;
+};
+
 // 对外提供的 API 方法
 export const api = {
   async getMetrics() {
@@ -187,5 +290,15 @@ export const api = {
   async getTopAccess() {
     await delay(randomInt(400, 1000));
     return getTopAccessData();
+  },
+
+  async getLifecycleData() {
+    await delay(randomInt(400, 1000));
+    return getLifecycleData();
+  },
+
+  async getActionTopData(type = 'operation') {
+    await delay(randomInt(300, 800));
+    return getActionTopData(type);
   }
 };
