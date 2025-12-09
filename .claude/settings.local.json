@@ -3,7 +3,8 @@
     "allow": [
       "Bash(npm run dev)",
       "Bash(curl:*)",
-      "Bash(lsof:*)"
+      "Bash(lsof:*)",
+      "Bash(cat:*)"
     ],
     "deny": [],
     "ask": []

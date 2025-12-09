@@ -460,8 +460,8 @@ defineExpose({
 }
 
 :deep(.el-select-dropdown) {
-  background: rgba(0, 0, 0, 0.8);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
 :deep(.el-select-dropdown__item) {

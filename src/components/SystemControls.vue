@@ -439,6 +439,8 @@ watch(
   border-radius: 8px;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  z-index: 1000;
 }
 
 .control-label {
@@ -538,8 +540,8 @@ watch(
 }
 
 :deep(.el-select-dropdown) {
-  background: rgba(0, 0, 0, 0.8);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
 :deep(.el-select-dropdown__item) {

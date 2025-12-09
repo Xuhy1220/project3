@@ -388,36 +388,36 @@ const handleCurrentChange = (page) => {
 }
 
 :deep(.el-table__header) {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.08) !important;
 }
 
 :deep(.el-table__header th) {
-  background: transparent;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.8);
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
   font-weight: 600;
   font-size: 13px;
 }
 
 :deep(.el-table__body tr) {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.15) !important;
   transition: all 0.3s ease;
 }
 
 :deep(.el-table__body tr:hover) {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(84, 112, 198, 0.2) !important;
   transform: scale(1.001);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 :deep(.el-table__body td) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
   font-size: 13px;
 }
 
 :deep(.el-table--striped .el-table__body tr.el-table__row--striped) {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.05) !important;
 }
 
 :deep(.el-table--enable-row-transition .el-table__body tr) {
