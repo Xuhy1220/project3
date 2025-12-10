@@ -214,7 +214,7 @@ export const getActionTopData = (type = 'operation') => {
 
   const departments = [
     '办公室', '人事部', '财务部', '技术部', '市场部',
-    '运营部', '财务部', '法务部', '财务部', '客服部'
+    '运营部', '法务部', '客服部'
   ];
 
   const users = [
@@ -265,6 +265,133 @@ export const getActionTopData = (type = 'operation') => {
   return data;
 };
 
+// 档案安全合规监控 - 档案分布热力图数据
+export const getComplianceHeatmapData = () => {
+  const departments = [
+    '办公室', '人事部', '财务部', '技术部', '市场部',
+    '运营部', '法务部', '客服部'
+  ];
+
+  const securityLevels = [
+    '公开', '秘密', '机密', '绝密'
+  ];
+
+  // 各保密级别的基础占比（公开 60%、秘密 25%、机密 10%、绝密 5%）
+  const baseRatios = {
+    '公开': 60,
+    '秘密': 25,
+    '机密': 10,
+    '绝密': 5
+  };
+
+  const data = [];
+  let totalRecords = 0;
+
+  // 为每个部门生成各保密级别的档案数量
+  departments.forEach(dept => {
+    const deptTotal = randomInt(500, 5000); // 部门总档案数
+    totalRecords += deptTotal;
+
+    securityLevels.forEach(level => {
+      // 根据基础占比随机生成数量，加入一定随机性
+      let ratio = baseRatios[level];
+      ratio = randomFloat(ratio * 0.7, ratio * 1.3, 2);
+
+      const count = Math.floor(deptTotal * (ratio / 100));
+
+      data.push({
+        department: dept,
+        securityLevel: level,
+        count: count,
+        ratio: ratio // 实际占比
+      });
+    });
+  });
+
+  return {
+    departments,
+    securityLevels,
+    data,
+    totalRecords
+  };
+};
+
+// 档案安全合规监控 - 违规操作记录数据
+export const getComplianceViolationsData = (days = 7) => {
+  const violationTypes = [
+    '越权访问', '超时未还', '违规下载', '违规打印',
+    '重复借阅', '权限异常', '数据篡改', '未授权访问'
+  ];
+
+  const departments = [
+    '办公室', '人事部', '财务部', '技术部', '市场部',
+    '运营部', '法务部', '客服部'
+  ];
+
+  const users = [
+    '张三', '李四', '王五', '赵六', '钱七',
+    '孙八', '周九', '吴十', '郑一', '陈二',
+    '刘三', '周八', '杨九', '黄十', '林一'
+  ];
+
+  const violations = [];
+
+  // 生成最近days天的违规记录
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+
+    // 每天生成随机数量的违规记录
+    const violationCount = randomInt(0, 15); // 每天0-15条记录
+
+    for (let j = 0; j < violationCount; j++) {
+      const type = violationTypes[randomInt(0, violationTypes.length - 1)];
+      const department = departments[randomInt(0, departments.length - 1)];
+      const user = users[randomInt(0, users.length - 1)];
+
+      // 生成随机时间
+      const time = new Date(date);
+      time.setHours(randomInt(9, 18), randomInt(0, 59), randomInt(0, 59));
+
+      // 生成档案编号
+      const recordId = `REC-${date.getFullYear()}-${String(randomInt(1, 9999)).padStart(4, '0')}`;
+
+      // 生成违规原因和处理状态
+      let reason, status;
+      if (type === '越权访问') {
+        reason = `尝试访问${['绝密', '机密', '秘密'][randomInt(0, 2)]}级档案`;
+        status = ['已警告', '已处理', '待审核'][randomInt(0, 2)];
+      } else if (type === '超时未还') {
+        reason = `逾期${randomInt(1, 30)}天未归还档案`;
+        status = ['已催还', '已罚款', '待处理'][randomInt(0, 2)];
+      } else if (type === '违规下载') {
+        reason = `未经授权下载${['机密', '秘密'][randomInt(0, 1)]}级档案`;
+        status = ['已禁止下载权限', '已记录', '待审核'][randomInt(0, 2)];
+      } else {
+        reason = `违反档案管理规定`;
+        status = ['已处理', '待处理', '已记录'][randomInt(0, 2)];
+      }
+
+      violations.push({
+        id: `VIOL-${date.getFullYear()}-${String(randomInt(1, 9999)).padStart(4, '0')}`,
+        type: type,
+        recordId: recordId,
+        department: department,
+        user: user,
+        time: time.toLocaleString(),
+        reason: reason,
+        status: status,
+        severity: type === '越权访问' ? 'high' : type === '超时未还' ? 'medium' : 'low'
+      });
+    }
+  }
+
+  // 按时间倒序排序
+  violations.sort((a, b) => new Date(b.time) - new Date(a.time));
+
+  return violations;
+};
+
 // 对外提供的 API 方法
 export const api = {
   async getMetrics() {
@@ -300,5 +427,15 @@ export const api = {
   async getActionTopData(type = 'operation') {
     await delay(randomInt(300, 800));
     return getActionTopData(type);
+  },
+
+  async getComplianceHeatmap() {
+    await delay(randomInt(400, 1000));
+    return getComplianceHeatmapData();
+  },
+
+  async getComplianceViolations() {
+    await delay(randomInt(300, 800));
+    return getComplianceViolationsData();
   }
 };

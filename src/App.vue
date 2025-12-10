@@ -126,6 +126,17 @@
             />
           </div>
         </div>
+
+        <div class="chart-row">
+          <div class="chart-item full-width">
+            <ComplianceMonitor
+              :data="complianceHeatmapData"
+              :violations="complianceViolationsData"
+              title="档案安全合规监控区"
+              height="500px"
+            />
+          </div>
+        </div>
       </div>
     </main>
 
@@ -159,6 +170,7 @@ import RegionHeatMap from './components/RegionHeatMap.vue'
 import TopAccessTable from './components/TopAccessTable.vue'
 import LifecycleMonitor from './components/LifecycleMonitor.vue'
 import ActionTopChart from './components/ActionTopChart.vue'
+import ComplianceMonitor from './components/ComplianceMonitor.vue'
 import DetailDialog from './components/DetailDialog.vue'
 import FilterControls from './components/FilterControls.vue'
 import SystemControls from './components/SystemControls.vue'
@@ -220,7 +232,9 @@ const {
   regions: api.getRegions,
   topAccess: api.getTopAccess,
   lifecycle: api.getLifecycleData,
-  actionTop: api.getActionTopData
+  actionTop: api.getActionTopData,
+  complianceHeatmap: api.getComplianceHeatmap,
+  complianceViolations: api.getComplianceViolations
 }, {
   immediate: true,
   cache: true,
@@ -242,6 +256,8 @@ const actionTopData = computed(() => {
     user: api.getActionTopData('user')
   }
 })
+const complianceHeatmapData = computed(() => (results.complianceHeatmap && results.complianceHeatmap.data) || {})
+const complianceViolationsData = computed(() => (results.complianceViolations && results.complianceViolations.data) || [])
 const topAccessLoading = computed(() => {
   const status = getStatusByKey('topAccess')
   return status && status.loading
