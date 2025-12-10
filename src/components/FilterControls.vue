@@ -144,6 +144,53 @@
             />
           </div>
         </el-col>
+
+        <!-- 生命周期状态筛选 -->
+        <el-col :xs="24" :sm="12" :md="8">
+          <div class="filter-item">
+            <label class="filter-label">生命周期状态</label>
+            <el-select
+              v-model="filterForm.lifecycleStatus"
+              multiple
+              placeholder="请选择生命周期状态"
+              size="small"
+              class="filter-input"
+              collapse-tags
+              collapse-tags-tooltip
+            >
+              <el-option label="待归档" value="待归档"></el-option>
+              <el-option label="在库" value="在库"></el-option>
+              <el-option label="借阅中" value="借阅中"></el-option>
+              <el-option label="超期未还" value="超期未还"></el-option>
+              <el-option label="已销毁" value="已销毁"></el-option>
+            </el-select>
+          </div>
+        </el-col>
+
+        <!-- 操作类型筛选 -->
+        <el-col :xs="24" :sm="12" :md="8">
+          <div class="filter-item">
+            <label class="filter-label">操作类型</label>
+            <el-select
+              v-model="filterForm.actionType"
+              multiple
+              placeholder="请选择操作类型"
+              size="small"
+              class="filter-input"
+              collapse-tags
+              collapse-tags-tooltip
+            >
+              <el-option label="档案查询" value="档案查询"></el-option>
+              <el-option label="档案借阅" value="档案借阅"></el-option>
+              <el-option label="档案归还" value="档案归还"></el-option>
+              <el-option label="档案归档" value="档案归档"></el-option>
+              <el-option label="档案销毁" value="档案销毁"></el-option>
+              <el-option label="档案修改" value="档案修改"></el-option>
+              <el-option label="档案下载" value="档案下载"></el-option>
+              <el-option label="档案打印" value="档案打印"></el-option>
+            </el-select>
+          </div>
+        </el-col>
       </el-row>
     </div>
 
@@ -231,6 +278,8 @@ const filterForm = reactive({
   digitized: '',
   accessRange: [null, null],
   keyword: '',
+  lifecycleStatus: [], // 新增生命周期状态筛选
+  actionType: [], // 新增操作类型筛选
   ...props.initialForm
 })
 
@@ -265,6 +314,8 @@ const handleReset = () => {
   filterForm.digitized = ''
   filterForm.accessRange = [null, null]
   filterForm.keyword = ''
+  filterForm.lifecycleStatus = [] // 重置生命周期状态筛选
+  filterForm.actionType = [] // 重置操作类型筛选
 
   // 如果有初始表单数据，使用初始数据
   if (props.initialForm && Object.keys(props.initialForm).length > 0) {
@@ -293,10 +344,63 @@ const updateStats = (stats) => {
   filterStats.value = stats
 }
 
+// 获取活跃筛选条件摘要
+const getActiveFiltersSummary = () => {
+  const activeFilters = []
+
+  // 检查时间范围
+  if (filterForm.dateRange && filterForm.dateRange.length > 0) {
+    activeFilters.push(`时间范围: ${filterForm.dateRange[0]} 至 ${filterForm.dateRange[1]}`)
+  }
+
+  // 检查档案类型
+  if (filterForm.categories && filterForm.categories.length > 0) {
+    activeFilters.push(`档案类型: ${filterForm.categories.join('、')}`)
+  }
+
+  // 检查区域
+  if (filterForm.regions && filterForm.regions.length > 0) {
+    activeFilters.push(`区域: ${filterForm.regions.join('、')}`)
+  }
+
+  // 检查数字化状态
+  if (filterForm.digitized !== '') {
+    activeFilters.push(`数字化状态: ${filterForm.digitized === 'true' ? '已数字化' : '未数字化'}`)
+  }
+
+  // 检查访问量范围
+  if (filterForm.accessRange &&
+      filterForm.accessRange.length === 2 &&
+      (filterForm.accessRange[0] !== null || filterForm.accessRange[1] !== null)) {
+    const rangeText = []
+    if (filterForm.accessRange[0] !== null) rangeText.push(`≥${filterForm.accessRange[0]}`)
+    if (filterForm.accessRange[1] !== null) rangeText.push(`≤${filterForm.accessRange[1]}`)
+    activeFilters.push(`访问量范围: ${rangeText.join(' - ')}`)
+  }
+
+  // 检查关键词
+  if (filterForm.keyword && filterForm.keyword.trim()) {
+    activeFilters.push(`关键词: ${filterForm.keyword}`)
+  }
+
+  // 检查生命周期状态
+  if (filterForm.lifecycleStatus && filterForm.lifecycleStatus.length > 0) {
+    activeFilters.push(`生命周期状态: ${filterForm.lifecycleStatus.join('、')}`)
+  }
+
+  // 检查操作类型
+  if (filterForm.actionType && filterForm.actionType.length > 0) {
+    activeFilters.push(`操作类型: ${filterForm.actionType.join('、')}`)
+  }
+
+  return activeFilters
+}
+
 // 对外暴露方法
 defineExpose({
   updateStats,
-  getFormData: () => filterForm
+  getFormData: () => filterForm,
+  getActiveFiltersSummary
 })
 </script>
 
@@ -417,8 +521,8 @@ defineExpose({
 }
 
 :deep(.el-select-dropdown) {
-  background: rgba(0, 0, 0, 0.8);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
 :deep(.el-select-dropdown__item) {
